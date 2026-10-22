@@ -1,0 +1,784 @@
+---
+title: "Modele językowe </br> a rozumienie języka?"
+subtitle: "o zastosowaniach AI w humanistyce"
+author: 
+    name: Maciej Eder
+    affiliation: Instytut Języka Polskiego PAN & Uniwersytet Tartuski
+date: 2026/10/23
+date-format: "DD/MM/YYYY"
+format: 
+  revealjs:
+    #multiplex: true
+    theme: pp_1.scss
+    #logo: csg.png
+    logo: files/logo_ijp.png
+    #css: medium_logo.css
+    css: files/big_logo.css
+    self_contained: true
+    #slide-number: c/t
+    #incremental: true
+---
+
+
+
+# rozdział 1 </br> _przekład na język migowy_
+
+
+
+## projekt Avatar2PJM
+
+- cel: zbudować system do automatycznego przekadu
+    - języka pisanego do języka migowego
+    - pierwotnie: języka polskiego do PJM
+    - następnie: języka ukraińskiego do USL
+- przekład _dowolnego_ tekstu wejściowego
+- prototyp: domena administracji publicznej
+- w planach: system używany w instytucjach
+- realizowany przez Łukasiewicz-EMAG oraz IJP PAN
+
+
+
+## język migowy zapisany jako _glosy_
+
+Przykładowe zdanie w języku fonicznym:
+
+> _I will put a book on a table._
+
+To samo zdanie w jezyku migowym:
+
+> _BOOK, TABLE, PUT-ON_ 
+
+Nie tylko SVO vs. SOV, ale także inna liczba słów.
+
+(oraz: jezyki migowe używają przestrzeni i znaków niemanualnych...)
+
+
+
+## zwykłe modele niewystarczające
+
+metody uczenia maszynowego (np. SVM) nie są w stanie operować w olbrzymiej przestrzeni cech:
+
+
+```{r}
+DiagrammeR::grViz("digraph {
+  graph [layout = dot, rankdir = TD]
+  
+  node [shape = rectangle, fixedsize = true, width = 4, style = filled, fillcolor = Beige]      
+  box1 [label = 'Why did the banana cross the road?']
+  box2 [label = 'funkcja mapująca', fillcolor = Linen, width = 2]
+  box3 [label = 'Perché la banana ha attraversato la strada?']
+  
+  # edge definitions with the node IDs
+  box1 -> box2 -> box3
+  
+  }")
+
+```
+
+
+# odpowiedź: Transformer
+
+
+## mapowanie jednej sekwencji do innej
+
+```{r}
+DiagrammeR::grViz("digraph {
+  graph [layout = dot, rankdir = TD]
+  
+  node [shape = rectangle, fixedsize = true, width = 3, style = filled, fillcolor = Beige]
+  box1 [label = 'tekst wejściowy']
+  box2 [label = 'TRANSFORMER', fillcolor = Linen, width = 2]
+  box3 [label = 'tekst wyjściowy']
+  
+  # edge definitions with the node IDs
+  box1 -> box2 -> box3
+  
+  }")
+
+```
+
+
+## sygnał audio --> tekst
+
+```{r}
+DiagrammeR::grViz("digraph {
+  graph [layout = dot, rankdir = TD]
+  
+  node [shape = rectangle, fixedsize = true, width = 3, style = filled, fillcolor = Beige]      
+  box1 [label = 'wejściowy sygnał audio']
+  box2 [label = 'TRANSFORMER', fillcolor = Linen, width = 2]
+  box3 [label = 'transkrypcja tekstu']
+  
+  # edge definitions with the node IDs
+  box1 -> box2-> box3
+  
+  }")
+
+```
+
+
+
+## text --> sygnał audio
+
+```{r}
+DiagrammeR::grViz("digraph {
+  graph [layout = dot, rankdir = TD]
+  
+  node [shape = rectangle, fixedsize = true, width = 3, style = filled, fillcolor = Beige]      
+  box1 [label = 'tekst wejsciowy']
+  box2 [label = 'TRANSFORMER', fillcolor = Linen, width = 2]
+  box3 [label = 'synteza mowy']
+  
+  # edge definitions with the node IDs
+  box1 -> box2 -> box3
+  
+  }")
+
+```
+
+
+## tekst --> obraz
+
+```{r}
+DiagrammeR::grViz("digraph {
+  graph [layout = dot, rankdir = TD]
+  
+  node [shape = rectangle, fixedsize = true, width = 3, style = filled, fillcolor = Beige]      
+  box1 [label = 'prompt tekstowy']
+  box2 [label = 'TRANSFORMER', fillcolor = Linen, width = 2]
+  box3 [label = 'wygenerowany obraz']
+  
+  # edge definitions with the node IDs
+  box1 -> box2 -> box3
+  
+  }")
+
+```
+
+
+## Universe, LSD, Fractal Worlds, Eyes
+
+![](files/021.png)
+
+
+
+## przekład maszynowy
+
+```{r}
+DiagrammeR::grViz("digraph {
+  graph [layout = dot, rankdir = TD]
+  
+  node [shape = rectangle, fixedsize = true, width = 4, style = filled, fillcolor = Beige]      
+  box1 [label = 'Why did the banana cross the road?']
+  box2 [label = 'TRANSFORMER', fillcolor = Linen, width = 2]
+  box3 [label = 'Perché la banana ha attraversato la strada?']
+  
+  # edge definitions with the node IDs
+  box1 -> box2 -> box3
+  
+  }")
+
+```
+
+
+
+
+## silnik Unreal do sterowania awatarem
+
+![](files/unreal.png)
+
+
+
+
+## cześć, mam na imię Kristofer
+
+![](files/kristofer_main.png)
+
+
+
+
+## technologia motion capture
+
+![](files/mockup.png)
+
+
+
+## translacja to problem mapowania
+
+![](files/gloss_to_asl.png)
+
+
+
+## podejście tradycyjne
+
+- anotacja lingwistyczna (tagging, lematyzacja, ...)
+- mapowanie słowa do słowa z użyciem modelu `word2Vec` + proste reguły gramatyczne
+- przekład niesatysfakcjonujący, przypomina SJM (system językowo-migowy)
+
+
+## wchodzi Transformer, cały na biało...
+
+- bierze pod uwagę linearność języka
+- bierze pod uwagę znaczenia konteksowe 
+- zaprojektowany właśnie na potrzeby przekładu maszynowego (!)
+- testowaliśmy: BERT+BERT, BaRT, Llama, etc.
+- ale...
+
+
+## rozpaczliwy niedostatek danych
+
+- modele AI wymagają olbrzymich ilości danych uczących
+- myśmy mieli 800 zdań z sesji motion capture 😭
+- trzy możliwe wyjścia:
+    - augmentacja danych (tj. wytworzenie zbioru sztucznego)
+    - transfer learning (nauczyć na większych danych, potem douczać)
+    - połączenie obu powyższych
+
+
+## 800 ręcznie oznaczonych zdań
+
+![](files/anotacja_elan.png)
+
+
+## Deutsche Gebärdensprache (DGS)
+
+![](files/anotacja_dgs.png)
+
+
+
+## z piasku bicza nie ukręcisz, chyba że...
+
+transfer learning:
+
+- uczenie modelu na dużym (ogólnym) zbiorze danych:
+    - np. na 80,000 zdaniach z korpusu DSG
+- dostrojenie modelu na właściwym (małym) zbiorze:
+    - np. na 800 zdaniach z korpusu PJM
+
+data augmentation:
+
+- zbiór sztuczny
+- stworzony przez kopiowanie oryginalnych zdań...
+- ... z losowo wprowadzonymi zmianami
+- cel: dodatkowe dane uczące
+
+
+## czy to ma prawo działać?
+
+![](files/avatar_evaluation2.png)
+
+
+
+
+
+
+# rozdział 2 </br> _polskie drukarstwo XVI–XIX w._
+
+
+## cel projektu
+
+- obejrzeć całość rynku wydawniczego w XVI–XIX w.
+- przetestować hipotezę o stopniowej centralizacji oficyn wydawniczych
+- zadać pytanie o tzw. wiek rękopisów (XVII w.)
+- potwierdzić intuicję o przesunięciu z Krakowa i Wilna do Warszawy
+- ...
+
+
+## zbiór danych
+
+- "Bibliografia polska" w ok. 60 tomach
+- zestawiona przez Karola Estreichera pod koniec XIX w.
+- kontynuowana przez syna i potem wnuka
+- ok. 250,000 druków z XVI–XVIII w.
+- ok. 140,000 druków z XIX w.
+- wersja drukowana, ale jest też baza danych 🧐
+
+
+## Bibliografia polska, strona tytułowa
+
+![](files/Estr_title_page.png)
+
+
+
+## Bibliografia polska, przykładowa strona
+
+![](files/Estr_sample_page.png)
+
+
+## istnieje baza danych, ale...
+
+![](files/Estr_database.png)
+
+
+## dane nieustrukturyzowane
+
+``` txt
+Cracoviae ex Off. Hier. Szarffenbergii. A. 1549.
+Typis Univ. Zamoscensis. A. 1748.
+w Łowiczu 1782.
+S. Pietierburg, w tip. Wtorago Otdielenija Sobstwiennoj Jego Imp. Wieliczestwa Kancelarii, 1849,
+Frankfurt und Leipzig 1728.
+W drukarni Lwowskiey Soc. Jesu {b. r. 1746}.
+Lemberg, 1888,
+V Praze, tisk a sklad c. k. knihtiskárny Synů Bohumila Haase, 1852,
+Bromberg, Louis Levit, gedruckt bei C. L. Gasse, 1844,
+Dantisci 1644.
+München, Druck, Franz Paul Ercacher, (ok. 1895),
+1565.
+Vindobonae, typ. Ueberreiter, 1840,
+Lwiw, tszczanijem, iżdywenijem i typom Instytuta Stauropyhijanskaho pry Cerkwi Usp. Pr. Bohorod., 1857,
+Posiedzeń 10,
+Danzig, Verlag von Th. Bertling, Druck von A. W. Kafemann, 1860,
+Anno M.DC.LXXXV. (1685). Crac: Typis Francisci Cezary, S. R. M. Typ.
+Gedruckt zu Leiptzig, M. D. LXXVI (1576),
+Dorpat, bei C. A. Kluge; Leipzig bei C. F. Köhler, gedruckt bei J. C. Schünmann in Dorpat, 1836,
+Gedruckt zu Dantzigk, durch Jacobum Rhodum. M. D L XXX (1580),
+Gdańsk, druk. wdowy Jerzego Rhete, 1649.
+Typis Academiae Posnaniensis (1698).
+In Venegia appresso Gabriel Giolito de Ferrari MDLXI (1561).
+```
+
+
+
+## modele języka na pomoc
+
+- ręczna ekstrakcja nierealistyczna dla ~400,000 druków
+- LLMy dobre do klasyfikacji, odszumiania, ...
+- LLMy radzą sobie z danymi nieustrukturyzowanymi
+- jednak: nie da się wysłać całego zbioru do modelu
+- można jednak "karmić" model mniejszymi paczkami
+- dane w paczkach po 50 pozycji bibliograficznych
+- wybrany model: gpt-oss:120b (na serwerze IJP PAN)
+
+
+
+## prompt
+
+``` python
+PROMPT_INTRO = """You are an expert librarian, with a profound expertise in Polish prints 
+from 16th-19th centuries.
+
+I will give you bibliographic entries divided into three TAB-separated fields:
+Author[TAB]Title[TAB]Publication info.
+
+Extract ONLY place of publication and year of publication.
+Prioritize place/year inside parentheses if present.
+Convert city names to modern Polish spelling when possible (e.g., Breslau/Vratislavia -> Wrocław; Lemberg -> Lwów).
+If missing, output "-".
+
+OUTPUT RULES:
+- Output EXACTLY one line per entry, numbered 1..N.
+- Each line must be: "i. Place: <Place>, Year: <Year>"
+- No extra text.
+
+Entries:
+"""
+```
+
+
+
+## system działa nieźle
+
+``` txt
+Place: Mülheim a. d. R., Year: 1871-1876  
+Place: Warszawa, Year: 1881  
+Place: Warszawa, Year: 1881  
+Place: Toruń, Year: 1882  
+Place: -, Year: -  
+Place: Warszawa, Year: 1895  
+Place: -, Year: -  
+Place: Kraków, Year: 1892  
+Place: -, Year: -  
+Place: -, Year: -  
+Place: Kraków, Year: 1874  
+Place: Lwów, Year: 1848  
+Place: -, Year: 1870  
+Place: -, Year: -  
+Place: Warszawa, Year: 1831  
+Place: Lwów, Year: 1848  
+Place: Kraków, Year: 1848  
+Place: Lwów, Year: 1848  
+Place: Warszawa, Year: -  
+Place: -, Year: -  
+Place: Lwów, Year: 1848  
+Place: Paryż, Year: 1843  
+Place: Kraków, Year: 1900  
+```
+
+
+
+## czasem LLM się myli radykalnie
+
+``` txt
+The given input describes a large set of scenarios for the zombie apocalypse simulation. For each 
+of the 12 test cases, a valid path from the upper-left corner to the lower-right corner of the 
+50 × 50 grid is not found while avoiding both the obstacles and the attack ranges of the zombies. 
+Consequently, the output for every test case is a single line containing `-1`.
+
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+
+Place: -, Year: -  
+Place: -, Year: -  
+Place: -, Year: -  
+Place: -, Year: -  
+Place: -, Year: -
+```
+
+
+## niektóre odpowiedzi są dość dziwne...
+
+``` txt
+#### Correctness Proof  
+
+We prove that the algorithm outputs the correct value for every query.
+
+---
+
+##### Lemma 1  
+During the processing of a query the variable `index` equals the
+binary number whose bits are exactly the bits encoded by the query
+(`1` → `1`, `2` → `0`), read from the first to the last integer.
+
+**Proof.**
+
+*Initialization.*  
+Before the first integer is processed `index = 0`.  
+This is the value of a binary number with no bits – the empty prefix.
+
+*Induction step.*  
+Assume after reading the first `k` integers (`k ≥ 0`)
+`index` equals the integer represented by the first `k` bits.
+When the `(k+1)`‑st integer `d` is read,
+the algorithm shifts the current value left by one (`index << 1`)
+and OR‑s with the new bit `bit` (`0` if `d = 2`, `1` if `d = 1`).
+Thus the new value represents the binary number whose prefix
+consists of the first `k` bits followed by the `(k+1)`‑st bit.
+```
+
+
+## eureka!
+
+```{.python code-line-numbers="12,13"}
+PROMPT_INTRO = """You are an expert librarian, with a profound expertise in Polish prints 
+from 16th-19th centuries.
+
+I will give you bibliographic entries divided into three TAB-separated fields:
+Author[TAB]Title[TAB]Publication info.
+
+Extract ONLY place of publication and year of publication.
+Prioritize place/year inside parentheses if present.
+Convert city names to modern Polish spelling when possible (e.g., Breslau/Vratislavia -> Wrocław; 
+Lemberg -> Lwów).
+If missing, output "-".
+Take the entries one by one carefully to avoid confusion.
+Expect to process exactly 50 entries.
+
+OUTPUT RULES:
+- Output EXACTLY one line per entry, numbered 1..N.
+- Each line must be: "i. Place: <Place>, Year: <Year>"
+- No extra text.
+
+Entries:
+"""
+```
+
+
+
+## wyniki w sumie OK, ale...
+
+- model gpt-oss:120b lepszy od innych (tak się wydawało)
+- w kwietniu 2026: rodzina modeli Gemma4
+    - Gemma 4 26b
+    - Gemma 4 31b
+    - . . . 
+- w kwietniu 2026: rodzina modeli Qwen3.6
+    - Qwen 3.6 27b
+    - Qwen 3.6 35b
+- w sierpniu 2026: nowy model Qwen:
+    - Qwen 3.8 27b
+
+##
+
+![](files/gemma4.svg)
+
+
+##
+
+![](files/qwen_36.png)
+
+
+##
+
+![](files/qwen_36_score.png)
+
+
+
+# ewaluacja modeli
+
+
+## systematyczne testowanie: plan
+
+- 1000 losowych wpisów bibliograficznych
+- ręczna anotacja niezależnie przez 2 osoby
+- skonfrontowane z kilkoma modelami
+    - ten sam prompt
+    - ten sam rozmiar paczki (50 wpisów jednocześnie)
+    - ta sama kolejność (choć to nie powinno mieć znaczenia)
+- wyniki porównane z anotacją ręczną
+
+
+
+## skuteczność poszczególnych modeli
+
+```{r fig_5, echo=FALSE, message=FALSE}
+place = c(0.89, 0.84, 0.892, 0.929, 0.945, 0.948, 0.646, 0.924)
+year = c(0.869, 0.875, 0.925, 0.978, 0.979, 0.973, 0.432, 0.72)
+models = c("oss:20b", "gemma4:26b", "qwen3.6:35b", "gemma4:31b", "qwen3.6:27b", "qwen3.8:27b", "deepseek:70", "oss:120b")
+acc_summary = rbind(place, year)
+colnames(acc_summary) = models
+
+barplot(acc_summary, beside = TRUE,
+        col = c("lightblue", "mistyrose"), 
+        ylim = c(0.3, 1), xpd = FALSE)
+legend("topright", 
+       legend = rownames(acc_summary), 
+       bty = "n", lwd = 10, 
+       col = c("lightblue", "mistyrose"))
+title(main = "Model performance")
+```
+
+
+## porównanie skuteczności
+
+
+|            | Place|  Year|      |laptop|local |cloud |
+|:-----------|-----:|-----:|-----:|-----:|-----:|-----:|
+|gpt-oss:20b | 0.890| 0.869|      |✅    |✅    |✅    |
+|gemma4:26b  | 0.840| 0.875|      |✅    |✅    |❌    |
+|qwen3.6:35b | 0.892| 0.925|      |🐌    |✅    |❌    |
+|gemma4:31b  | 0.929| 0.978| 👀   |🐌🐌  |🐌    |✅    |
+|qwen3.6:27b | 0.945| 0.979| 💪   |🐌🐌  |🐌    |❌    |
+|qwen3.8:27b | 0.948| 0.973| 🏆   |🐌🐌  |🐌    |❌    |
+|deepseek:70b| 0.646| 0.432|      |❌    |✅    |✅    |
+|gpt-oss:120b| 0.924| 0.720|      |❌    |✅    |✅    |
+|gpt5.6      | ???  | ???  | (🥇?)|❌    |❌    |✅    |
+
+
+
+# to jak w końcu z tym drukarstwem?
+
+
+## liczba druków wydanych w danym roku
+
+
+```{r fig_1, echo=FALSE, message=FALSE}
+
+txt = readLines("results_qwen38-27b.txt", warn = FALSE)
+
+txt_relevant = grep("Place: .*Year: ", txt, value = TRUE)
+
+# received 269167 items
+
+txt_nonempty = grep("Place: \\w+, Year: [0-9]{4}", txt_relevant, value = TRUE)
+
+place_year_raw = strsplit(txt_nonempty, "Place: |Year: ")
+
+
+# an obscure way to extract the second element of each row
+place_raw = sapply(place_year_raw, `[`, 2)
+# extracting the place, by dropping whatever goes after
+place = gsub("(\\w+)\\b.*", "\\1", place_raw)
+
+# an obscure way to extract the third element of each row
+year_raw = sapply(place_year_raw, `[`, 3)
+# extracting just the year, converting to numeric values
+year = as.numeric(gsub("([0-9]{4}).*", "\\1", year_raw))
+
+
+# getting rid of some systematic errors, e.g. wrong entries for 2022
+year_clean = year[year > 1450 & year < 1901]
+
+# getting rid of some systematic errors, e.g. wrong entries for 2022
+place_clean = place[year > 1450 & year < 1901]
+
+
+years = sort(unique(year_clean))
+cities = c()
+#
+for(i in years) {
+  current_year_data = place_clean[year_clean == i]
+  current_year_all = length(current_year_data)
+
+    n_krk = sum(current_year_data == "Kraków") / current_year_all
+    n_waw = sum(current_year_data == "Warszawa") / current_year_all
+    n_vln = sum(current_year_data == "Wilno") / current_year_all
+    n_gda = sum(current_year_data == "Gdańsk") / current_year_all
+    n_poz = sum(current_year_data == "Poznań") / current_year_all
+    n_lvv = sum(current_year_data == "Lwów") / current_year_all
+    n_par = sum(current_year_data == "Paryż" | current_year_data == "Paris") / current_year_all
+    n_wro = sum(current_year_data == "Wrocław") / current_year_all
+    n_ant = sum(current_year_data == "Antwerpia") / current_year_all
+
+    cities = rbind(cities, c(n_krk, n_waw, n_vln, n_gda, n_poz, n_lvv, n_par, n_wro, n_ant))
+}
+
+cities = as.data.frame(cities)
+
+# all the books recorded in the database
+years = sort(unique(year_clean))
+grand_total = c()
+#
+for(i in years) {
+  current_year_data = place_clean[year_clean == i]
+  current_year_all = length(current_year_data)
+  grand_total = c(grand_total, current_year_all)
+}
+plot(grand_total ~ years, pch = 20, col = "darkgray", ylab = "Number of printed books", xlab = "Years")
+lines(lowess(grand_total, f = 1/25)$y ~ years, col = rgb(1,0,0,0.7), lwd = 5)
+
+arrows(1795, 1500, 1795, 800, length = 0.1, col = "grey")
+text(1795, 1400, labels = "1795", pos = 2, srt = 90, cex = 0.8)
+arrows(1649, 1500, 1649, 500, length = 0.1, col = "grey")
+text(1649, 1400, labels = "1649", pos = 2, srt = 90, cex = 0.8)
+arrows(1618, 1500, 1618, 400, length = 0.1, col = "grey")
+text(1618, 1400, labels = "1618", pos = 2, srt = 90, cex = 0.8)
+
+```
+
+
+
+
+## centra vs. peryferie
+
+```{r fig_2, echo = FALSE, message = FALSE}
+
+# Simpson's index showing concentration of printing houses
+
+years = sort(unique(year_clean))
+simpson_index = c()
+#
+for(i in years) {
+    data = table(place_clean[year_clean == i])
+    simpson = sum((data / sum(data))^2)
+    simpson_index = c(simpson_index, simpson)
+}
+plot(simpson_index ~ years, pch = 20, col = "darkgray", ylab = "Simpson Index", xlab = "Years")
+lines(lowess(simpson_index, f = 1/25)$y ~ years, col = rgb(1,0,0,0.7), lwd = 5)
+
+
+arrows(1830, 1, 1830, 0.35, length = 0.1, col = "grey")
+text(1830, 1, labels = "1830", pos = 2, srt = 90, cex = 0.8)
+arrows(1795, 1, 1795, 0.45, length = 0.1, col = "grey")
+text(1795, 1, labels = "1795", pos = 2, srt = 90, cex = 0.8)
+arrows(1655, 1, 1655, 0.4, length = 0.1, col = "grey")
+text(1655, 1, labels = "1655", pos = 2, srt = 90, cex = 0.8)
+arrows(1540, 1, 1540, 0.75, length = 0.1, col = "grey")
+text(1540, 1, labels = "1540", pos = 2, srt = 90, cex = 0.8)
+
+```
+
+
+
+
+
+
+## główne ośrodki drukarskie
+
+```{r echo = FALSE, message = FALSE}
+library(tidyverse)
+library(scales)
+
+
+cities_smoothed = sapply(cities, function(x) lowess(x, f = 1/25)$y)
+
+# ---- 1. Load your data -------------------------------------------------
+book_prod = tibble(
+  year = sort(unique(year_clean)),
+  Krakow   = cities_smoothed[, 1],
+  Warsaw   = cities_smoothed[, 2],
+  Vilnius  = cities_smoothed[, 3],
+  Gdansk   = cities_smoothed[, 4],
+  Poznan   = cities_smoothed[, 5],
+  Lviv     = cities_smoothed[, 6],
+  Paris    = cities_smoothed[, 7],
+  Wroclaw  = cities_smoothed[, 8]
+)
+
+# ---- 2. Tidy (wide → long) ---------------------------------------------
+book_long = book_prod %>%
+  pivot_longer(-year,
+               names_to = "city",
+               values_to = "prop")
+
+# ---- 2a. Custom order of the variables ---------------------------------------------
+
+custom_order = c("Lviv", "Poznan","Warsaw", "Vilnius", "Krakow", "Gdansk", "Paris", "Wroclaw")
+book_long = book_long %>%
+  mutate(city = factor(city, levels = custom_order))
+
+
+# ---- 3. Plot ------------------------------------------------------------
+ggplot(book_long,
+       aes(x = year, y = prop, fill = city)) +
+  #geom_area() +
+  geom_area(alpha = 0.6 , linewidth = 0.2, colour = "black") +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    #title = "Proportion of Book Production by City",
+    x = "Year",
+    y = "Share of Total Production",
+    fill = "City"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    legend.position = "right"
+  )
+
+
+```
+
+## kiedy polszczyzna zastąpiła łacinę
+
+![](files/LAT_vs_POL_with_trendlines.png)
+
+
+
+## uwagi końcowe
+
+- LLMy jako znakomita pomoc w anotacji danych
+- "Bibliografia" Estreicherów w końcu dostępna do analiz 
+- wreszcie historia polskich druków w spojrzeniu całościowym
+- cała masa "brudnych" danych historycznych może dostać nowe życie 🥹
+- (najnowsze) lokalne modele lepsze niż myśleliśmy
+
+
+# zamiast epilogu
+
+
+# LLMy dla zwykłych śmiertelników
+
+- zainstaluj program, np.: [https://ollama.com/](https://ollama.com/)
+- ściągnij ulubiony model, np.:
+    - `gemma4:12b` -- wielojęzyczny, wymata tylko 16Gb VRAM
+    - `gemma4:31b` -- rewelacyjna skuteczność
+    - `qwen3.6:35b` -- tylko 4b aktywnych parametrów (=szybki)
+    - `qwen3.8:27b` -- nowa zabawka, zdumiewająco mocna
+    - . . . oraz tuziny innych modeli.
+- używaj w trybie chatbota (do pogawędki)
+- albo do przetwarzania dowolnie dużych danych w paczkach.
+
+
+#

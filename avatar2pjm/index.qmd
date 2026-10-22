@@ -282,7 +282,564 @@ Data Augmentation:
 
 ![](files/avatar_evaluation2.png)
 
-## thank you
 
-![](files/thanks.png)
+
+
+
+# introduction
+
+
+## aim of the study
+
+- to map the printing market in 16th-19th centuries
+- to corroborate a centralization (?) of publishing houses
+- to observe the shift (?) from Krakow to Vilnius, and then to Warsaw
+
+## the dataset
+
+- there exists a comprehensive biblography of all the prints anyhow related to Poland (i.e. the language, the place of publication, or the content decide)
+- compiled by Karol Estreicher at the turn of the 19th century
+- completed by his son, and then by his grandson
+- ca. 250,000 books recorded for 16th-18th centuries
+- ca. 140,000 books recorded for 19th century
+- available in print, available as a database (?)
+
+
+## the bibliogrphy: a sample title page
+
+![](img/Estr_title_page.png)
+
+
+
+## the bibliogrphy: a sample page
+
+![](img/Estr_sample_page.png)
+
+
+## a database exists, but...
+
+![](img/Estr_database.png)
+
+
+## unstructured data in the wild
+
+``` txt
+Cracoviae ex Off. Hier. Szarffenbergii. A. 1549.
+Typis Univ. Zamoscensis. A. 1748.
+w Łowiczu 1782.
+S. Pietierburg, w tip. Wtorago Otdielenija Sobstwiennoj Jego Imp. Wieliczestwa Kancelarii, 1849,
+Frankfurt und Leipzig 1728.
+W drukarni Lwowskiey Soc. Jesu {b. r. 1746}.
+Lemberg, 1888,
+V Praze, tisk a sklad c. k. knihtiskárny Synů Bohumila Haase, 1852,
+Bromberg, Louis Levit, gedruckt bei C. L. Gasse, 1844,
+Dantisci 1644.
+München, Druck, Franz Paul Ercacher, (ok. 1895),
+1565.
+Vindobonae, typ. Ueberreiter, 1840,
+Lwiw, tszczanijem, iżdywenijem i typom Instytuta Stauropyhijanskaho pry Cerkwi Usp. Pr. Bohorod., 1857,
+Posiedzeń 10,
+Danzig, Verlag von Th. Bertling, Druck von A. W. Kafemann, 1860,
+Anno M.DC.LXXXV. (1685). Crac: Typis Francisci Cezary, S. R. M. Typ.
+Gedruckt zu Leiptzig, M. D. LXXVI (1576),
+Dorpat, bei C. A. Kluge; Leipzig bei C. F. Köhler, gedruckt bei J. C. Schünmann in Dorpat, 1836,
+Gedruckt zu Dantzigk, durch Jacobum Rhodum. M. D L XXX (1580),
+Gdańsk, druk. wdowy Jerzego Rhete, 1649.
+Typis Academiae Posnaniensis (1698).
+In Venegia appresso Gabriel Giolito de Ferrari MDLXI (1561).
+```
+
+
+# methodology
+
+
+## LLMs to the rescue
+
+- manual data extraction unrealistic for ~400,000 entries
+- LLMs capable of classifying, denoising, translating etc.
+- LLMs good in detecting patterns in unstructured data
+- however, the dataset cannot be just fed into a LLM 
+- but: the data can be split into batches
+- batches of 50 entries sent to the model, one batch at a time 
+- chosen model: gpt-oss:120b (run locally)
+
+
+
+## the prompt
+
+``` python
+PROMPT_INTRO = """You are an expert librarian, with a profound expertise in Polish prints 
+from 16th-19th centuries.
+
+I will give you bibliographic entries divided into three TAB-separated fields:
+Author[TAB]Title[TAB]Publication info.
+
+Extract ONLY place of publication and year of publication.
+Prioritize place/year inside parentheses if present.
+Convert city names to modern Polish spelling when possible (e.g., Breslau/Vratislavia -> Wrocław; 
+Lemberg -> Lwów).
+If missing, output "-".
+
+OUTPUT RULES:
+- Output EXACTLY one line per entry, numbered 1..N.
+- Each line must be: "i. Place: <Place>, Year: <Year>"
+- No extra text.
+
+Entries:
+"""
+```
+
+
+
+## the system works nicely
+
+``` txt
+Place: Mülheim a. d. R., Year: 1871-1876  
+Place: Warszawa, Year: 1881  
+Place: Warszawa, Year: 1881  
+Place: Toruń, Year: 1882  
+Place: -, Year: -  
+Place: Warszawa, Year: 1895  
+Place: -, Year: -  
+Place: Kraków, Year: 1892  
+Place: -, Year: -  
+Place: -, Year: -  
+Place: Kraków, Year: 1874  
+Place: Lwów, Year: 1848  
+Place: -, Year: 1870  
+Place: -, Year: -  
+Place: Warszawa, Year: 1831  
+Place: Lwów, Year: 1848  
+Place: Kraków, Year: 1848  
+Place: Lwów, Year: 1848  
+Place: Warszawa, Year: -  
+Place: -, Year: -  
+Place: Lwów, Year: 1848  
+Place: Paryż, Year: 1843  
+Place: Kraków, Year: 1900  
+```
+
+
+
+## sometimes, LLMs seem confused
+
+``` txt
+The given input describes a large set of scenarios for the zombie apocalypse simulation. For each 
+of the 12 test cases, a valid path from the upper-left corner to the lower-right corner of the 
+50 × 50 grid is not found while avoiding both the obstacles and the attack ranges of the zombies. 
+Consequently, the output for every test case is a single line containing `-1`.
+
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+-1
+
+Place: -, Year: -  
+Place: -, Year: -  
+Place: -, Year: -  
+Place: -, Year: -  
+Place: -, Year: -
+```
+
+
+## some replies are werid...
+
+``` txt
+#### Correctness Proof  
+
+We prove that the algorithm outputs the correct value for every query.
+
+---
+
+##### Lemma 1  
+During the processing of a query the variable `index` equals the
+binary number whose bits are exactly the bits encoded by the query
+(`1` → `1`, `2` → `0`), read from the first to the last integer.
+
+**Proof.**
+
+*Initialization.*  
+Before the first integer is processed `index = 0`.  
+This is the value of a binary number with no bits – the empty prefix.
+
+*Induction step.*  
+Assume after reading the first `k` integers (`k ≥ 0`)
+`index` equals the integer represented by the first `k` bits.
+When the `(k+1)`‑st integer `d` is read,
+the algorithm shifts the current value left by one (`index << 1`)
+and OR‑s with the new bit `bit` (`0` if `d = 2`, `1` if `d = 1`).
+Thus the new value represents the binary number whose prefix
+consists of the first `k` bits followed by the `(k+1)`‑st bit.
+```
+
+
+## the eureka moment
+
+```{.python code-line-numbers="12,13"}
+PROMPT_INTRO = """You are an expert librarian, with a profound expertise in Polish prints 
+from 16th-19th centuries.
+
+I will give you bibliographic entries divided into three TAB-separated fields:
+Author[TAB]Title[TAB]Publication info.
+
+Extract ONLY place of publication and year of publication.
+Prioritize place/year inside parentheses if present.
+Convert city names to modern Polish spelling when possible (e.g., Breslau/Vratislavia -> Wrocław; 
+Lemberg -> Lwów).
+If missing, output "-".
+Take the entries one by one carefully to avoid confusion.
+Expect to process exactly 50 entries.
+
+OUTPUT RULES:
+- Output EXACTLY one line per entry, numbered 1..N.
+- Each line must be: "i. Place: <Place>, Year: <Year>"
+- No extra text.
+
+Entries:
+"""
+```
+
+
+# we processed the dataset again 
+
+# and we got satisfactory results
+
+## but...
+
+- the model gpt-oss:120b kept outperforming competition (we thought)
+- on April 2, 2026: the Gemma4 family released:
+    - Gemma 4 26b
+    - Gemma 4 31b
+    - . . . 
+- on April 3, 2026: the Qwen3.6 family released:
+    - Qwen 3.6 27b
+    - Qwen 3.6 35b
+- on August 14, 2026: a substantially updated Qwen:
+    - Qwen 3.8 27b
+
+##
+
+![](img/gemma4.svg)
+
+
+##
+
+![](img/qwen_36.png)
+
+
+##
+
+![](img/qwen_36_score.png)
+
+
+
+
+# evaluation
+
+
+## benchmark design
+
+- 1,000 entries picked at random
+- annotated manually by 2 people
+- presented to a number of models
+    - the same prompt
+    - the same batch size
+    - the same order of batches
+- compared with manual annotation
+
+
+## achieved accuracies: batch size
+
+```{r fig_6, echo=FALSE, message=FALSE}
+
+place = c(0.891, 0.913, 0.919, 0.916)
+year = c(0.980, 0.959, 0.972, 0.971)
+batch_size = c("50", "25", "10", "5")
+acc_summary = rbind(place, year)
+colnames(acc_summary) = batch_size
+
+barplot(acc_summary, beside = TRUE,
+        col = c("lightblue", "mistyrose"), 
+        ylim = c(0.3, 1), xpd = FALSE)
+legend("topright", 
+       legend = rownames(acc_summary), 
+       bty = "n", lwd = 10, 
+       col = c("lightblue", "mistyrose"))
+#title(main = "Batch size influence")
+```
+
+
+
+## achieved accuracies: models
+
+```{r fig_5, echo=FALSE, message=FALSE}
+place = c(0.89, 0.84, 0.892, 0.929, 0.945, 0.948, 0.646, 0.924)
+year = c(0.869, 0.875, 0.925, 0.978, 0.979, 0.973, 0.432, 0.72)
+models = c("oss:20b", "gemma4:26b", "qwen3.6:35b", "gemma4:31b", "qwen3.6:27b", "qwen3.8:27b", "deepseek:70", "oss:120b")
+acc_summary = rbind(place, year)
+colnames(acc_summary) = models
+
+barplot(acc_summary, beside = TRUE,
+        col = c("lightblue", "mistyrose"), 
+        ylim = c(0.3, 1), xpd = FALSE)
+legend("topright", 
+       legend = rownames(acc_summary), 
+       bty = "n", lwd = 10, 
+       col = c("lightblue", "mistyrose"))
+title(main = "Model performance")
+```
+
+
+
+
+## performance comparison
+
+
+
+
+|            | Place|  Year|      |laptop|local |cloud |
+|:-----------|-----:|-----:|-----:|-----:|-----:|-----:|
+|gpt-oss:20b | 0.890| 0.869|      |✅    |✅    |✅    |
+|gemma4:26b  | 0.840| 0.875|      |✅    |✅    |❌    |
+|qwen3.6:35b | 0.892| 0.925|      |🐌    |✅    |❌    |
+|gemma4:31b  | 0.929| 0.978| 👀   |🐌🐌  |🐌    |✅    |
+|qwen3.6:27b | 0.945| 0.979| 💪   |🐌🐌  |🐌    |❌    |
+|qwen3.8:27b | 0.948| 0.973| 🏆   |🐌🐌  |🐌    |❌    |
+|deepseek:70b| 0.646| 0.432|      |❌    |✅    |✅    |
+|gpt-oss:120b| 0.924| 0.720|      |❌    |✅    |✅    |
+|gpt5.6      | ???  | ???  | (🥇?)|❌    |❌    |✅    |
+
+
+
+
+# we processed the dataset again 
+
+
+
+
+
+
+# results
+
+
+## results: number of printed books
+
+
+```{r fig_1, echo=FALSE, message=FALSE}
+
+txt = readLines("results_qwen38-27b.txt", warn = FALSE)
+
+txt_relevant = grep("Place: .*Year: ", txt, value = TRUE)
+
+# received 269167 items
+
+txt_nonempty = grep("Place: \\w+, Year: [0-9]{4}", txt_relevant, value = TRUE)
+
+place_year_raw = strsplit(txt_nonempty, "Place: |Year: ")
+
+
+# an obscure way to extract the second element of each row
+place_raw = sapply(place_year_raw, `[`, 2)
+# extracting the place, by dropping whatever goes after
+place = gsub("(\\w+)\\b.*", "\\1", place_raw)
+
+# an obscure way to extract the third element of each row
+year_raw = sapply(place_year_raw, `[`, 3)
+# extracting just the year, converting to numeric values
+year = as.numeric(gsub("([0-9]{4}).*", "\\1", year_raw))
+
+
+# getting rid of some systematic errors, e.g. wrong entries for 2022
+year_clean = year[year > 1450 & year < 1901]
+
+# getting rid of some systematic errors, e.g. wrong entries for 2022
+place_clean = place[year > 1450 & year < 1901]
+
+
+years = sort(unique(year_clean))
+cities = c()
+#
+for(i in years) {
+  current_year_data = place_clean[year_clean == i]
+  current_year_all = length(current_year_data)
+
+    n_krk = sum(current_year_data == "Kraków") / current_year_all
+    n_waw = sum(current_year_data == "Warszawa") / current_year_all
+    n_vln = sum(current_year_data == "Wilno") / current_year_all
+    n_gda = sum(current_year_data == "Gdańsk") / current_year_all
+    n_poz = sum(current_year_data == "Poznań") / current_year_all
+    n_lvv = sum(current_year_data == "Lwów") / current_year_all
+    n_par = sum(current_year_data == "Paryż" | current_year_data == "Paris") / current_year_all
+    n_wro = sum(current_year_data == "Wrocław") / current_year_all
+    n_ant = sum(current_year_data == "Antwerpia") / current_year_all
+
+    cities = rbind(cities, c(n_krk, n_waw, n_vln, n_gda, n_poz, n_lvv, n_par, n_wro, n_ant))
+}
+
+cities = as.data.frame(cities)
+
+
+
+
+# all the books recorded in the database
+
+years = sort(unique(year_clean))
+grand_total = c()
+#
+for(i in years) {
+  current_year_data = place_clean[year_clean == i]
+  current_year_all = length(current_year_data)
+  grand_total = c(grand_total, current_year_all)
+}
+plot(grand_total ~ years, pch = 20, col = "darkgray", ylab = "Number of printed books", xlab = "Years")
+lines(lowess(grand_total, f = 1/25)$y ~ years, col = rgb(1,0,0,0.7), lwd = 5)
+
+arrows(1795, 1500, 1795, 800, length = 0.1, col = "grey")
+text(1795, 1400, labels = "1795", pos = 2, srt = 90, cex = 0.8)
+arrows(1649, 1500, 1649, 500, length = 0.1, col = "grey")
+text(1649, 1400, labels = "1649", pos = 2, srt = 90, cex = 0.8)
+arrows(1618, 1500, 1618, 400, length = 0.1, col = "grey")
+text(1618, 1400, labels = "1618", pos = 2, srt = 90, cex = 0.8)
+
+```
+
+
+
+
+## results: centers vs. peripheries
+
+```{r fig_2, echo = FALSE, message = FALSE}
+
+# Simpson's index showing concentration of printing houses
+
+years = sort(unique(year_clean))
+simpson_index = c()
+#
+for(i in years) {
+    data = table(place_clean[year_clean == i])
+    simpson = sum((data / sum(data))^2)
+    simpson_index = c(simpson_index, simpson)
+}
+plot(simpson_index ~ years, pch = 20, col = "darkgray", ylab = "Simpson Index", xlab = "Years")
+lines(lowess(simpson_index, f = 1/25)$y ~ years, col = rgb(1,0,0,0.7), lwd = 5)
+
+
+arrows(1830, 1, 1830, 0.35, length = 0.1, col = "grey")
+text(1830, 1, labels = "1830", pos = 2, srt = 90, cex = 0.8)
+arrows(1795, 1, 1795, 0.45, length = 0.1, col = "grey")
+text(1795, 1, labels = "1795", pos = 2, srt = 90, cex = 0.8)
+arrows(1655, 1, 1655, 0.4, length = 0.1, col = "grey")
+text(1655, 1, labels = "1655", pos = 2, srt = 90, cex = 0.8)
+arrows(1540, 1, 1540, 0.75, length = 0.1, col = "grey")
+text(1540, 1, labels = "1540", pos = 2, srt = 90, cex = 0.8)
+
+```
+
+
+
+
+
+
+## results: printing centers
+
+```{r echo = FALSE, message = FALSE}
+library(tidyverse)
+library(scales)
+
+
+cities_smoothed = sapply(cities, function(x) lowess(x, f = 1/25)$y)
+
+# ---- 1. Load your data -------------------------------------------------
+book_prod = tibble(
+  year = sort(unique(year_clean)),
+  Krakow   = cities_smoothed[, 1],
+  Warsaw   = cities_smoothed[, 2],
+  Vilnius  = cities_smoothed[, 3],
+  Gdansk   = cities_smoothed[, 4],
+  Poznan   = cities_smoothed[, 5],
+  Lviv     = cities_smoothed[, 6],
+  Paris    = cities_smoothed[, 7],
+  Wroclaw  = cities_smoothed[, 8]
+)
+
+# ---- 2. Tidy (wide → long) ---------------------------------------------
+book_long = book_prod %>%
+  pivot_longer(-year,
+               names_to = "city",
+               values_to = "prop")
+
+# ---- 2a. Custom order of the variables ---------------------------------------------
+
+custom_order = c("Lviv", "Poznan","Warsaw", "Vilnius", "Krakow", "Gdansk", "Paris", "Wroclaw")
+book_long = book_long %>%
+  mutate(city = factor(city, levels = custom_order))
+
+
+# ---- 3. Plot ------------------------------------------------------------
+ggplot(book_long,
+       aes(x = year, y = prop, fill = city)) +
+  #geom_area() +
+  geom_area(alpha = 0.6 , linewidth = 0.2, colour = "black") +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    #title = "Proportion of Book Production by City",
+    x = "Year",
+    y = "Share of Total Production",
+    fill = "City"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    legend.position = "right"
+  )
+
+
+```
+
+## results: Latin replaced with Polish
+
+![](img/LAT_vs_POL_with_trendlines.png)
+
+
+
+## conclusions
+
+- LLMs in annotation pipelines: very efficient
+- messy datasets can get a new life now
+- (modern) local LLMs better than we all thought
+- the _Bibliography_ by Estreichers: suitable for large-scale studies
+- the history of Polish prints can be re-written now (kinda)
+
+
+
+
+# LLMs locally: easier than you think
+
+- get a program to run LLMs, e.g.: [https://ollama.com/](https://ollama.com/)
+- pull a model of your choice, e.g.:
+    - `gemma4:12b` -- multilingual, requires just 16Gb of RAM
+    - `gemma4:31b` -- astonishing performance
+    - `qwen3.6:35b` -- just 4b active parameters (=fast)
+    - `qwen3.8:27b` -- a new kid on the block, amazingly strong
+    - . . . and dozens of other models.
+- to be run in a chatbot mode (known from chatGPT etc.)
+- or to process your dataset in batches.
+
+
+# epilogue
+
+## 
+
+![](img/estr_webpage.png)
+
+
 
